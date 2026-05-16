@@ -5,7 +5,6 @@ import {
   createChart,
   IChartApi,
   ISeriesApi,
-  ISeriesArgument,
   ColorType,
   LineData,
   CandlestickData,
@@ -13,8 +12,10 @@ import {
   ChartOptions,
 } from "lightweight-charts";
 
+type ChartData = LineData | CandlestickData | AreaData;
+
 interface ChartProps {
-  data: any[];
+  data: ChartData[];
   type: "line" | "area" | "candle";
   colors?: {
     backgroundColor?: string;
@@ -33,7 +34,7 @@ export function Chart({
     textColor: "#333333",
   },
   options = {},
-}]: ChartProps) {
+}: ChartProps): React.JSX.Element {
   const chartContainerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const seriesRef = useRef<ISeriesApi<any> | null>(null);
@@ -41,7 +42,6 @@ export function Chart({
   useEffect(() => {
     if (!chartContainerRef.current) return;
 
-    // Initialize chart
     const chart = createChart(chartContainerRef.current, {
       layout: {
         background: { color: colors.backgroundColor },
@@ -54,18 +54,17 @@ export function Chart({
 
     chartRef.current = chart;
 
-    // Add series based on type
     let series: ISeriesApi<any>;
     if (type === "line") {
-      series = chart.addLineSeries({ color: colors.lineColor });
+      series = (chart as any).addLineSeries({ color: colors.lineColor });
     } else if (type === "area") {
-      series = chart.addAreaSeries({
+      series = (chart as any).addAreaSeries({
         lineColor: colors.lineColor,
         topColor: `${colors.lineColor}80`,
         bottomColor: `${colors.lineColor}20`,
       });
     } else if (type === "candle") {
-      series = chart.addCandlestickSeries();
+      series = (chart as any).addCandlestickSeries();
     } else {
       throw new Error("Unsupported chart type");
     }
@@ -73,7 +72,6 @@ export function Chart({
     seriesRef.current = series;
     series.setData(data);
 
-    // Handle resizing
     const handleResize = () => {
       if (chartContainerRef.current) {
         chart.resize(chartContainerRef.current.clientWidth, 400);
@@ -88,9 +86,8 @@ export function Chart({
       chartRef.current = null;
       seriesRef.current = null;
     };
-  }, [type, colors, options]); // Re-init if critical props change
+  }, [type, colors, options]);
 
-  // Update data when it changes without re-creating the whole chart
   useEffect(() => {
     if (seriesRef.current && data) {
       seriesRef.current.setData(data);

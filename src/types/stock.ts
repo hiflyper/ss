@@ -6,3 +6,7 @@ export interface Stock {
   rsi: number;
   sma20: number;
 }
+
+export interface LiveStock extends Stock {
+  lastUpdate?: number;
+}
