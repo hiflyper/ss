@@ -5,11 +5,11 @@ import {
   createChart,
   IChartApi,
   ISeriesApi,
-  ColorType,
   LineData,
   CandlestickData,
   AreaData,
   ChartOptions,
+  SeriesType,
 } from "lightweight-charts";
 
 type ChartData = LineData | CandlestickData | AreaData;
@@ -37,7 +37,7 @@ export function Chart({
 }: ChartProps): React.JSX.Element {
   const chartContainerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
-  const seriesRef = useRef<ISeriesApi<any> | null>(null);
+  const seriesRef = useRef<ISeriesApi<SeriesType> | null>(null);
 
   useEffect(() => {
     if (!chartContainerRef.current) return;
@@ -54,7 +54,7 @@ export function Chart({
 
     chartRef.current = chart;
 
-    let series: ISeriesApi<any>;
+    let series: ISeriesApi<SeriesType>;
     if (type === "line") {
       series = (chart as any).addLineSeries({ color: colors.lineColor });
     } else if (type === "area") {
@@ -86,13 +86,7 @@ export function Chart({
       chartRef.current = null;
       seriesRef.current = null;
     };
-  }, [type, colors, options]);
-
-  useEffect(() => {
-    if (seriesRef.current && data) {
-      seriesRef.current.setData(data);
-    }
-  }, [data]);
+  }, [type, colors, options, data]);
 
   return (
     <div

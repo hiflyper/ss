@@ -1,6 +1,6 @@
-const WS_URL = "wss://ws.finnhub.io?token=d83lk2pr01qkm5c8l4kgd83lk2pr01qkm5c8l4l0";
+const API_KEY = process.env.NEXT_PUBLIC_FINNHUB_API_KEY || "";
+const WS_URL = `wss://ws.finnhub.io?token=${API_KEY}`;
 const API_URL = "https://finnhub.io/api/v1";
-const API_KEY = "d83lk2pr01qkm5c8l4kgd83lk2pr01qkm5c8l4l0";
 
 export interface FinnhubTrade {
   p: number; // price
@@ -100,7 +100,10 @@ export const finnhubWS = new FinnhubWebSocket();
 export const finnhubAPI = {
   async getQuote(symbol: string): Promise<FinnhubQuote> {
     const response = await fetch(`${API_URL}/quote?symbol=${symbol}&token=${API_KEY}`);
-    if (!response.ok) throw new Error(`Finnhub API error: ${response.statusText}`);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(`Finnhub API error: ${response.status} ${response.statusText} ${JSON.stringify(errorData)}`);
+    }
     return response.json();
   },
 
@@ -108,7 +111,10 @@ export const finnhubAPI = {
     const response = await fetch(
       `${API_URL}/stock/candle?symbol=${symbol}&resolution=${resolution}&from=${from}&to=${to}&token=${API_KEY}`
     );
-    if (!response.ok) throw new Error(`Finnhub API error: ${response.statusText}`);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(`Finnhub API error: ${response.status} ${response.statusText} ${JSON.stringify(errorData)}`);
+    }
     return response.json();
   },
 

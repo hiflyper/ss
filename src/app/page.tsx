@@ -1,6 +1,7 @@
 "use client";
 
 import { StockTable } from "@/components/ui/StockTable";
+import { StockDetail } from "@/components/StockDetail";
 import { LayoutGrid, Activity, Globe } from "lucide-react";
 import { useState, useEffect } from "react";
 import { LiveStock } from "@/types/stock";
@@ -9,6 +10,7 @@ import { calculateBulkIndicators } from "@/lib/indicators";
 
 export default function Home() {
   const [stocks, setStocks] = useState<LiveStock[]>([]);
+  const [selectedSymbol, setSelectedSymbol] = useState<string | null>(null);
 
   useEffect(() => {
     const initStocks = async () => {
@@ -96,9 +98,12 @@ export default function Home() {
         </header >
 
         <div className="bg-zinc-900/40 rounded-xl border border-zinc-800 shadow-2xl backdrop-blur-sm overflow-hidden">
-          <StockTable stocks={stocks} setStocks={setStocks} onSymbolClick={(symbol) => console.log(`Clicked ${symbol}`)} />
+          <StockTable stocks={stocks} setStocks={setStocks} onSymbolClick={(symbol) => setSelectedSymbol(symbol)} />
         </div >
       </main >
+      {selectedSymbol && (
+        <StockDetail symbol={selectedSymbol} onClose={() => setSelectedSymbol(null)} />
+      )}
     </div >
   );
 }
